@@ -9,7 +9,7 @@ Original idea by Coolapk @喵脆角12448, refactored by boluo4169-commits (Coola
 Usage:
     DataBackupFTPServer.exe                        启动图形界面
     DataBackupFTPServer.exe <user> <pass> <dir>    以这些值预填界面
-    DataBackupFTPServer.exe --lang=en|zh           指定界面语言（默认跟随系统）
+    DataBackupFTPServer.exe --lang=en|ru|zh        指定界面语言（默认跟随系统）
     DataBackupFTPServer.exe --diagnose [--backup-dir=<路径>]   无界面生成诊断包
     DataBackupFTPServer.exe --exit-after-selftest <user> <pass> <dir>  无界面自检（CI 冒烟）
 """
@@ -33,6 +33,14 @@ def app_title():
 
 
 LOG_MAX_LINES = 800
+
+LANG_CHOICES = (
+    ("ru", "Русский"),
+    ("en", "English"),
+    ("zh", "中文"),
+)
+LANG_LABEL_TO_CODE = {label: code for code, label in LANG_CHOICES}
+LANG_CODE_TO_LABEL = {code: label for code, label in LANG_CHOICES}
 
 # 浅/深两套配色（零依赖：ttk 用 clam 主题 + 手工配色，tk.Text 单独设色）
 PALETTES = {
@@ -166,8 +174,8 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
 
     root = tk.Tk()
     root.title(app_title())
-    root.geometry("760x600")
-    root.minsize(680, 540)
+    root.geometry("820x620")
+    root.minsize(740, 560)
 
     # ---------- 顶部：状态 + 启停 ----------
     top = ttk.Frame(root)
@@ -189,22 +197,23 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
     form.columnconfigure(1, weight=1)
 
     def labeled(parent, text, row, col):
-        ttk.Label(parent, text=text).grid(
+        lbl = ttk.Label(parent, text=text)
+        lbl.grid(
             row=row * 2, column=col, sticky=tk.W, padx=(0, 8), pady=(4, 2)
         )
         holder = ttk.Frame(parent)
         holder.grid(row=row * 2 + 1, column=col, sticky=tk.EW, padx=(0, 8), pady=(0, 6))
-        return holder
+        return lbl, holder
 
-    user_holder = labeled(form, tr("用户名"), 0, 0)
+    user_label, user_holder = labeled(form, tr("用户名"), 0, 0)
     user_var = tk.StringVar(value=user0)
     ttk.Entry(user_holder, textvariable=user_var).pack(fill=tk.X)
 
-    port_holder = labeled(form, tr("监听端口"), 0, 1)
+    port_label, port_holder = labeled(form, tr("监听端口"), 0, 1)
     port_var = tk.StringVar(value=str(port0))
     ttk.Entry(port_holder, textvariable=port_var).pack(fill=tk.X)
 
-    pass_holder = labeled(form, tr("密码（手机端需填写此密码）"), 1, 0)
+    pass_label, pass_holder = labeled(form, tr("密码（手机端需填写此密码）"), 1, 0)
     pass_row = ttk.Frame(pass_holder)
     pass_row.pack(fill=tk.X)
     pass_var = tk.StringVar(value=password0)
@@ -216,12 +225,14 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
         pass_var.set(ftp_core.gen_password())
         entry.configure(show="")
 
-    ttk.Button(pass_row, text=tr("随机"), width=6, command=random_password).pack(side=tk.RIGHT)
-    ttk.Button(pass_row, text=tr("显示"), width=6, command=toggle_password).pack(side=tk.RIGHT, padx=(0, 4))
+    rand_button = ttk.Button(pass_row, text=tr("随机"), width=7, command=random_password)
+    rand_button.pack(side=tk.RIGHT)
+    show_button = ttk.Button(pass_row, text=tr("显示"), width=7, command=toggle_password)
+    show_button.pack(side=tk.RIGHT, padx=(0, 4))
     entry = ttk.Entry(pass_row, textvariable=pass_var, show="*")
     entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 6))
 
-    dir_holder = labeled(form, tr("备份保存目录（备份直接落在电脑硬盘）"), 1, 1)
+    dir_label, dir_holder = labeled(form, tr("备份保存目录（备份直接落在电脑硬盘）"), 1, 1)
     dir_row = ttk.Frame(dir_holder)
     dir_row.pack(fill=tk.X)
     dir_var = tk.StringVar(value=dir0)
@@ -233,7 +244,8 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
         if path:
             dir_var.set(os.path.normpath(path))
 
-    ttk.Button(dir_row, text=tr("浏览"), width=6, command=pick_dir).pack(side=tk.RIGHT)
+    browse_button = ttk.Button(dir_row, text=tr("浏览"), width=7, command=pick_dir)
+    browse_button.pack(side=tk.RIGHT)
 
     # ---------- 连接信息卡片 ----------
     card_box = ttk.LabelFrame(root, text=tr("手机端照此填写（DataBackup → 云备份 → FTP）"))
@@ -268,8 +280,10 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
         root.clipboard_append(text)
         log(tr("[界面] 连接信息已复制到剪贴板"))
 
-    ttk.Button(card_buttons, text=tr("复制全部"), command=copy_card).pack(side=tk.LEFT)
-    ttk.Button(card_buttons, text=tr("刷新地址"), command=refresh_card).pack(side=tk.LEFT, padx=(6, 0))
+    copy_all_button = ttk.Button(card_buttons, text=tr("复制全部"), command=copy_card)
+    copy_all_button.pack(side=tk.LEFT)
+    refresh_addr_button = ttk.Button(card_buttons, text=tr("刷新地址"), command=refresh_card)
+    refresh_addr_button.pack(side=tk.LEFT, padx=(6, 0))
 
     # ---------- 日志 ----------
     log_box = ttk.LabelFrame(root, text=tr("运行日志"))
@@ -389,23 +403,37 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
 
         threading.Thread(target=work, daemon=True).start()
 
-    ttk.Button(bottom, text=tr("生成诊断包"), command=make_diagnose).pack(side=tk.LEFT)
-    ttk.Button(bottom, text=tr("打开备份目录"), command=open_backup_dir).pack(side=tk.LEFT, padx=(8, 0))
-    ttk.Button(
+    diag_button = ttk.Button(bottom, text=tr("生成诊断包"), command=make_diagnose)
+    diag_button.pack(side=tk.LEFT)
+    open_dir_button = ttk.Button(bottom, text=tr("打开备份目录"), command=open_backup_dir)
+    open_dir_button.pack(side=tk.LEFT, padx=(6, 0))
+    home_button = ttk.Button(
         bottom,
         text=tr("项目主页"),
         command=lambda: webbrowser.open(ftp_core.REPO_URL),
-    ).pack(side=tk.LEFT, padx=(8, 0))
+    )
+    home_button.pack(side=tk.LEFT, padx=(6, 0))
 
     # 主题切换用按钮而不是复选框：clam 的复选框选中字形是个「X」，深色下很扎眼，
     # 而且这个字形的颜色/形状在 ttk 里改不干净（2026-09-17 用户反馈）。按钮跟着界面其他按钮走，最省心。
-    theme_button = ttk.Button(bottom, text=tr("切换到深色"), width=12)
-    theme_button.pack(side=tk.LEFT, padx=(12, 0))
+    theme_button = ttk.Button(bottom, text=tr("切换到深色"), width=13)
+    theme_button.pack(side=tk.LEFT, padx=(8, 0))
 
-    ttk.Label(
+    lang_var = tk.StringVar(value=LANG_CODE_TO_LABEL.get(i18n.language(), "English"))
+    lang_box = ttk.Combobox(
+        bottom,
+        textvariable=lang_var,
+        values=tuple(label for _, label in LANG_CHOICES),
+        state="readonly",
+        width=8,
+    )
+    lang_box.pack(side=tk.LEFT, padx=(6, 0))
+
+    lan_hint_label = ttk.Label(
         bottom,
         text=tr("FTP 为明文协议，仅限可信局域网内使用"),
-    ).pack(side=tk.RIGHT)
+    )
+    lan_hint_label.pack(side=tk.RIGHT)
 
     # ---------- 主题（零依赖：clam 主题 + 手工配色） ----------
     def apply_theme(name):
@@ -491,6 +519,62 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
         except Exception:
             pass
 
+    last_conn_count = 0
+
+    def apply_language():
+        """Refresh all UI labels in-place after a language switch."""
+        root.title(app_title())
+        stop_button.configure(text=tr("停止"))
+        start_button.configure(text=tr("开启"))
+        user_label.configure(text=tr("用户名"))
+        port_label.configure(text=tr("监听端口"))
+        pass_label.configure(text=tr("密码（手机端需填写此密码）"))
+        rand_button.configure(text=tr("随机"))
+        show_button.configure(text=tr("显示"))
+        dir_label.configure(text=tr("备份保存目录（备份直接落在电脑硬盘）"))
+        browse_button.configure(text=tr("浏览"))
+        card_box.configure(text=tr("手机端照此填写（DataBackup → 云备份 → FTP）"))
+        copy_all_button.configure(text=tr("复制全部"))
+        refresh_addr_button.configure(text=tr("刷新地址"))
+        log_box.configure(text=tr("运行日志"))
+        log_menu.entryconfigure(0, label=tr("复制选中（未选中则复制全部）"))
+        log_menu.entryconfigure(1, label=tr("保存到文件…"))
+        log_menu.entryconfigure(3, label=tr("清空日志区"))
+        diag_button.configure(text=tr("生成诊断包"))
+        open_dir_button.configure(text=tr("打开备份目录"))
+        home_button.configure(text=tr("项目主页"))
+        theme_button.configure(text=tr("切换到浅色") if theme_name == "dark" else tr("切换到深色"))
+        lan_hint_label.configure(text=tr("FTP 为明文协议，仅限可信局域网内使用"))
+        if service.is_running:
+            if last_conn_count > 0:
+                status_var.set(tr("● 服务运行中 · 当前连接 %d") % last_conn_count)
+            else:
+                status_var.set(tr("● 服务运行中"))
+        else:
+            status_var.set(tr("● 未启动"))
+        refresh_card()
+
+    def on_language_change(_event=None):
+        nonlocal save_lang
+        label = lang_var.get()
+        code = LANG_LABEL_TO_CODE.get(label)
+        if not code or code == i18n.language():
+            return
+        save_lang = code
+        i18n.set_language(code)
+        apply_language()
+        log(tr("[界面] 语言已切换为 %s") % label)
+        try:
+            ftp_core.save_config(
+                user_var.get().strip(), pass_var.get(), _current_port(),
+                dir_var.get().strip(), list(dir_box.cget("values")), theme_name,
+                save_lang,
+            )
+        except Exception:
+            pass
+
+    lang_box.bind("<<ComboboxSelected>>", on_language_change)
+
     # ---------- 状态机 ----------
     def _current_port():
         try:
@@ -567,6 +651,8 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
         threading.Thread(target=selftest, daemon=True).start()
 
     def stop_service():
+        nonlocal last_conn_count
+        last_conn_count = 0
         service.stop()
         set_running(False)
 
@@ -575,6 +661,7 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
 
     # ---------- 日志泵：服务线程 → 界面线程 ----------
     def pump_log_queue():
+        nonlocal last_conn_count
         drained = 0
         while drained < 200:
             try:
@@ -583,9 +670,9 @@ def main_gui(preset_user="", preset_password="", preset_dir="", lang=None):
                 break
             drained += 1
             if isinstance(item, tuple) and item[0] == "CONN":
-                count = item[1]
+                last_conn_count = item[1]
                 status_var.set(
-                    tr("● 服务运行中 · 当前连接 %d") % count if service.is_running else tr("● 未启动")
+                    tr("● 服务运行中 · 当前连接 %d") % last_conn_count if service.is_running else tr("● 未启动")
                 )
                 continue
             log(item)
@@ -660,7 +747,7 @@ def main():
     while len(positional) < 3:
         positional.append("")
 
-    # --lang=en / --lang=zh (also honors DATABACKUP_LANG); the GUI falls back to
+    # --lang=en / --lang=ru / --lang=zh (also honors DATABACKUP_LANG); the GUI falls back to
     # the saved config when neither is given.
     cli_lang = ""
     for a in raw:

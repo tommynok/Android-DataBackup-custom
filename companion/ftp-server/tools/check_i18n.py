@@ -12,6 +12,7 @@ Run: python companion/ftp-server/tools/check_i18n.py
 import ast
 import io
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +40,8 @@ ALLOW = {
     "是",
     # resolved through tr() at call time (constant kept outside the call)
     "DataBackup Companion — FTP 数据服务器 %s",
+    # native language name in the GUI language selector
+    "中文",
 }
 
 
@@ -53,8 +56,14 @@ def docstring_ids(tree):
     return ids
 
 
+def _placeholders(text):
+    return re.findall(r"%[sd]", text)
+
+
 def main():
-    missing = []
+    missing_en = []
+    missing_ru = []
+    bad_placeholders = []
     unwrapped = []
     for name in FILES:
         path = os.path.join(SRC_DIR, name)
@@ -72,7 +81,9 @@ def main():
                         keys.add(arg.value)
         for key in sorted(keys):
             if key not in i18n._EN:
-                missing.append("%s: tr(%r)" % (name, key))
+                missing_en.append("%s: tr(%r)" % (name, key))
+            if key not in i18n._RU:
+                missing_ru.append("%s: tr(%r)" % (name, key))
         for node in ast.walk(tree):
             if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
                 continue
@@ -82,14 +93,27 @@ def main():
             if any("\u4e00" <= ch <= "\u9fff" for ch in text):
                 unwrapped.append("%s:%d: %r" % (name, getattr(node, "lineno", 0), text))
 
-    for label, items in (("missing English translation", missing), ("Chinese literal not wrapped in tr()", unwrapped)):
+    for lang_name, catalog in (("en", i18n._EN), ("ru", i18n._RU)):
+        for key, val in catalog.items():
+            if _placeholders(key) != _placeholders(val):
+                bad_placeholders.append("%s: %r -> %r" % (lang_name, key, val))
+
+    for label, items in (
+        ("missing English translation", missing_en),
+        ("missing Russian translation", missing_ru),
+        ("placeholder mismatch", bad_placeholders),
+        ("Chinese literal not wrapped in tr()", unwrapped),
+    ):
         if items:
             print("[%s] %d" % (label, len(items)))
             for item in items:
                 print("  " + item)
-    if missing or unwrapped:
+    if missing_en or missing_ru or bad_placeholders or unwrapped:
         return 1
-    print("[OK] every literal tr() key has an English translation (%d keys)" % len(i18n._EN))
+    print(
+        "[OK] every literal tr() key has EN (%d) and RU (%d) translations"
+        % (len(i18n._EN), len(i18n._RU))
+    )
     return 0
 
 
