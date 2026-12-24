@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="checksum_mismatch_title">Ошибка проверки контрольной суммы</string>
+    <string name="checksum_mismatch_text">Архив %1$s не прошёл проверку MD5 и может быть повреждён. Всё равно восстановить принудительно?</string>
+    <string name="backup_incomplete_title">Файлы бэкапа неполные</string>
+    <string name="backup_incomplete_text">У следующих приложений не хватает файлов бэкапа (отсутствуют архивы), поэтому их не удастся восстановить:\n%1$s\n\nВсё равно продолжить?</string>
+    <string name="restore_preview_title">Подтверждение восстановления</string>
+    <string name="restore_preview_dir">Папка: %1$s</string>
+    <string name="restore_preview_overwrite">Будет перезаписано: %1$d файл(ов)</string>
+    <string name="restore_preview_skip">Будет пропущено: %1$d файл(ов)</string>
+    <string name="restore_preview_keep_both">Сохранить оба: %1$d локальных файл(ов) будут упакованы в снимок для восстановления (переключите источник на «Локально», чтобы увидеть его)</string>
+    <string name="restore_preview_added">Будет добавлено: %1$d файл(ов)</string>
+    <string name="restore_preview_removed">«Чистое» восстановление удалит: %1$d локальных файл(ов)</string>
+    <string name="restore_preview_excluded">Исключено удалённых/временных файлов: %1$d</string>
+    <string name="restore_preview_hint">Нажмите «Отмена», чтобы пропустить эту и все оставшиеся папки, или «Подтвердить», чтобы продолжить с текущим правилом конфликтов.</string>
+    <string name="restore_preview_summary">Перезаписано %1$d · Пропущено %2$d · Сохранены оба %3$d · Добавлено %4$d · Удалено %5$d · Исключено %6$d</string>
+    <string name="restore_preview_skipped_dirs">Пропущено папок по вашему выбору: %1$d</string>
+    <string name="restore_ask_title">Действие при конфликте файлов</string>
+    <string name="restore_ask_conflicts">На устройстве уже есть конфликтующие файлы: %1$d</string>
+    <string name="restore_ask_overwrite">Заменить (файл из бэкапа перезапишет локальный)</string>
+    <string name="restore_ask_skip">Пропустить (оставить локальные файлы)</string>
+    <string name="restore_ask_keep_both">Сохранить оба (упаковать старые файлы в снимок)</string>
+    <string name="restore_ask_apply_all">Применить ко всем оставшимся папкам в этот раз</string>
+    <string name="restore_ask_hint">Выберите правило для этой папки. «Отмена» пропустит эту и все оставшиеся папки без распаковки.</string>
+    <string name="system_data_summary_title">Системные данные</string>
+    <string name="system_data_summary_running">Отправка системных данных…</string>
+    <string name="system_data_summary_ok">ОК</string>
+    <string name="system_data_summary_failed">Ошибка</string>
+    <string name="system_data_summary_item">%1$s: %2$s</string>
+    <string name="system_data_summary_count">Успешно: %1$d из %2$d</string>
+    <string name="system_data_summary_no_cloud">Облачный аккаунт не настроен — системные данные не отправлены</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unprotect">Снять защиту</string>
+    <string name="unprotect_desc">Превратить эту защищённую версию обратно в обычный бэкап. Если обычная версия уже существует, действие будет отклонено, чтобы не перезаписать её.</string>
+    <string name="note">Заметка</string>
+    <string name="add_note">Добавить заметку</string>
+    <string name="note_desc">Короткая заметка, чтобы позже отличать это приложение</string>
+</resources>
