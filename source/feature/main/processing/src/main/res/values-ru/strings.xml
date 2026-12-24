@@ -14,7 +14,7 @@
     <string name="restore_preview_excluded">Исключено удалённых/временных файлов: %1$d</string>
     <string name="restore_preview_hint">Нажмите «Отмена», чтобы пропустить эту и все оставшиеся папки, или «Подтвердить», чтобы продолжить с текущим правилом конфликтов.</string>
     <string name="restore_preview_summary">Перезаписано %1$d · Пропущено %2$d · Сохранены оба %3$d · Добавлено %4$d · Удалено %5$d · Исключено %6$d</string>
-    <string name="restore_preview_skipped_dirs">Пропущено папок по вашему выбору: %1$d</string>
+    <string name="restore_preview_skipped_dirs">Пропущено папок: %1$d</string>
     <string name="restore_ask_title">Действие при конфликте файлов</string>
     <string name="restore_ask_conflicts">На устройстве уже есть конфликтующие файлы: %1$d</string>
     <string name="restore_ask_overwrite">Заменить (файл из бэкапа перезапишет локальный)</string>
